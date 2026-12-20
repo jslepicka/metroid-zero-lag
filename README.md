@@ -92,7 +92,7 @@ The method, the memory excluded from the comparison and the known differences ar
   <img src="images/02-busy-frame-cycles-light.svg" alt="Stacked bars. Original: 32,432 cycles, more than one frame of 29,780.5. Now: 19,726 cycles, less than one frame." width="100%">
 </picture>
 
-- **[Music](docs/how-it-works.md#the-music-engine-ten-times-a-frame):** the sound engine skips channels with no pending request. With faster controller reading, this saves about 2,600 cycles in every frame.
+- **[Music](docs/how-it-works.md#the-music-engine-ten-times-a-frame):** the sound engine skips channels with no pending request, which saves about 2,500 cycles in every frame.
 - **[Sprites](docs/how-it-works.md#drawing-sprites-with-one-index):** the placement tables are rearranged so one index register reads all of a sprite's data. Each sprite takes 63 cycles instead of 164.
 - **[Collisions](docs/how-it-works.md#collision-checks-that-reject-early):** an early-out test rejects pairs of objects that are too far apart before the full test runs.
 - **[Area-specific code](docs/how-it-works.md#area-specific-code):** Tourian, Kraid's lair and Ridley's hideout have their own versions of the enemy movement and drawing routines.
