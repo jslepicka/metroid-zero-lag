@@ -19,37 +19,11 @@ LG2:    LDA GFXT,Y
 
 ;@chunk LoadList
 ; The pattern-table set-ups (were LDY #id / JSR LoadGFX sequences at $C5D7-$C6DF): X = list offset in
-; GLIST (bank 6). $FE: load the next id only if Samus has no suit ($69B3); $FF: end. Ends like the
-; originals: current bank mapped, A = Y = bank, X = $FF.
-LoadList: TXA
-        PHA
-        LDY #$06
+; GLIST (bank 6). $FE: load the next id only if Samus has no suit ($69B3); $FF: end. The body is in bank 6
+; (LoadL6 at WLOADA, lib/stage2.py) and ends like the originals: current bank mapped, A = Y = bank, X = $FF.
+LoadList: LDY #$06
         JSR $C4EF
-        JSR WLOADA              ; (bank 6) the WRAM code, every time graphics are set up
-        PLA
-        TAX
-ll0:    LDY #$06
-        JSR $C4EF
-        LDA GLIST,X
-        INX
-        CMP #$FF
-        BEQ ll9
-        CMP #$FE
-        BNE ll2
-        LDA GLIST,X
-        INX
-        LDY $69B3
-        BEQ ll0
-ll2:    TAY
-        TXA
-        PHA
-        JSR $C7AB
-        PLA
-        TAX
-        JMP ll0
-ll9:    LDX #$FF
-        LDY $23
-        JMP $C4EF
+        JMP WLOADA
 
 ;@chunk GTitle
 GTitle:  LDX #$00
@@ -63,20 +37,8 @@ GTitle2:  LDX #$01
 GBrin:  LDX #$0A
         JMP LoadList
 
-;@chunk GNorf
-GNorf:  LDX #$11
-        JMP LoadList
-
 ;@chunk GTour
 GTour:  LDX #$19
-        JMP LoadList
-
-;@chunk GKraid
-GKraid:  LDX #$24
-        JMP LoadList
-
-;@chunk GRidl
-GRidl:  LDX #$2D
         JMP LoadList
 
 ;@chunk GEnd
@@ -87,18 +49,30 @@ GEnd:  LDX #$35
 GC6D6:  LDX #$3A
         JMP LoadList
 
+;@chunk InitB $C5B6
+; InitBank2, 4 and 5 (Norfair, Kraid's lair, Ridley's hideout: were three copies at $C583, $C5B6 and $C5C3, each
+; LDA #$00 / STA $1D / JSR ScreenNmiOff / JSR <its graphics> / JMP NMIOn): one body, X = the area's load list.
+; ScreenNmiOff and LoadList keep X.
+IB2:    LDX #$11
+        BNE ib0
+IB4:    LDX #$24
+        BNE ib0
+IB5:    LDX #$2D
+ib0:    .rom $C583,7              ; InitBank2: $1D = 0, ScreenNmiOff
+        JSR LoadList
+        JMP $C487
+
+;@chunk BIT2 $C523
+        .byte <IB2,>IB2         ; BankInitTable, banks 2, 4 and 5 (was $C583, $C5B6, $C5C3)
+;@chunk BIT4 $C527
+        .byte <IB4,>IB4,<IB5,>IB5
+
 ;@chunk PC54C $C54C
         JSR GTitle
 ;@chunk PC572 $C572
         JSR GBrin
-;@chunk PC58A $C58A
-        JSR GNorf
 ;@chunk PC5A2 $C5A2
         JSR GTour
-;@chunk PC5BD $C5BD
-        JSR GKraid
-;@chunk PC5CA $C5CA
-        JSR GRidl
 ;@chunk PC5D4 $C5D4
         JMP GEnd
 
@@ -130,8 +104,21 @@ NtF:    PHP
         STA $06                 ; bytes to copy here ($06 ends 0 in the original too)
         BIT $04
         BMI nfc
-nfr:    LDA ($00),Y             ; a row: stride 1
+        LDA $06                 ; a row: stride 1, two bytes a turn
+        LSR A
+        BCC nfr
+        LDA ($00),Y             ; (an odd count: one first)
         STA $07A1,X
+        INX
+        INY
+        CPY $06
+        BEQ nfe
+nfr:    LDA ($00),Y
+        STA $07A1,X
+        INY
+        LDA ($00),Y
+        STA $07A2,X
+        INX
         INX
         INY
         CPY $06
@@ -158,15 +145,25 @@ nfe1:   LDA #$01
 nfo:    PLP
         JMP $C3C6
 
-;@chunk PBoot $C06D
-        JSR FixFF               ; was LDA #$0E / STA $25 (stage 1 hooked its power-on copier here)
-        NOP
-
-;@chunk FixFF
-; $FF (the PPUCTRL copy) = 0 first: ClearNameTables ($C084) writes $2000 from $FF before $C08F sets it,
-; and an uninitialized $FF can turn NMI on in the middle of the start-up code.
-FixFF:  LDA #$00
-        STA $FF
-        LDA #$0E
-        STA $25
+;@chunk CGB $C7D5
+; CopyGFXBlock in place: the same bytes to the PPU ($03/$04 address, $01/$02 source, $05/$06 count), in a shorter
+; loop that sets the PPU address once (it counts on by itself). A length of $8000 or more is a compressed block
+; (lib/stage2.py gfx_compress): the length field holds its decoder's address in the same bank, which writes it.
+CGB:    BIT $06
+        BMI cgz
+        .rom $C7DB,12
+        LDX $05
+        BNE cg1
+        DEC $06
+cg1:    LDA ($01),Y
+        STA $2007
+        INY
+        BNE cg2
+        INC $02
+cg2:    DEX
+        BNE cg1
+        DEC $06
+        BPL cg1
         RTS
+cgz:    JMP ($0005)
+

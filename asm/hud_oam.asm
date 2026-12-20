@@ -19,12 +19,12 @@ OamClr: PHP
         LSR A
         LSR A
         STA OTmp
-        ASL A
-        CLC
+        ASL A                   ; C = 0: A was at most $3F
         ADC OTmp                ; 3 * index (<= 189: stays in OSEQ's page)
         STA OJmp+1
         LDA #$F4
 OJmp:   JMP $7400
+        .byte $EA               ; (unused: keeps HudCopy where it was)
 
 HudCopy:
         CPX #$D9

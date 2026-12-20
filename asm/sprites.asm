@@ -227,12 +227,12 @@ Dr0:
         BIT $04
         BMI DrV
         BVS DrH
-        JMP L00
+        JMP $AFFA               ; the area bank's L00 (asm/area.asm), or L00
 DrH:    LDA $0B                 ; H only: x = (Xbase-8) - dx
         SEC
         SBC #$08
         STA $0B
-        JMP L01
+        JMP $AFFD               ; the area bank's L01, or L01
 DrV:    LDA #$FF                ; y = (dy ^ $FF) + (Ybase-8)
         STA $0C
         LDA $0A
@@ -250,7 +250,7 @@ DrV:    LDA #$FF                ; y = (dy ^ $FF) + (Ybase-8)
 DrV1:   STA $0D
         JMP LU
 DrS:    JSR DrC
-        JMP LS
+        JMP $AFF7               ; the area bank's explosion loop (asm/area.asm), or LS
 
 ;@chunk DrC
 ; Common set-up: x placement pointer, Ybase-1 / Xbase operands, OAM attribute, X, Y.
@@ -325,7 +325,7 @@ K01:    CMP #$FF                ; end of frame
 K01E:   STX $5B
         JMP $DF2D
 
-;@chunk LU
+;@chunk LU_W
 LU:     LDA ($00),Y
         CMP #$FC
         BCS KU
@@ -489,8 +489,37 @@ Sp6:    PHA
         CLC
         RTS
 
-;@chunk PalT
+;@chunk PalT_P
 PalT:   .byte $20,$21,$22,$23,$60,$61,$62,$63,$A0,$A1,$A2,$A3,$E0,$E1,$E2,$E3
 
 ;@chunk NE_P
 NE:     .byte $NE0,$NE1,$NE2,$NE3,$NE4,$NE5,$NE6,$NE7
+
+;@chunk AttJ $E611
+        JMP AttF                ; WritePPUAttribTbl: was JSR WritePPUByte (the control byte, A = $20 = $04)
+
+;@chunk AttF
+; WritePPUAttribTbl's control byte and its 32 attribute bytes, when they fit in the VRAM buffer with the end
+; marker (X below $2E): stored here (~19 cycles a byte instead of ~39 through WritePPUByte), then the
+; original's own end at $E620 (STX $07A0 / JSR EndVRAMStruct) with its registers and flags: X past the data,
+; Y = $20, $04 = 0, C = 0, V unchanged. Otherwise the original: JSR WritePPUByte, on to $E614.
+AttF:   CPX #$2E
+        BCS afs
+        STA $07A1,X
+        INX
+        LDY #$00
+        STY $04
+af1:    LDA ($00),Y             ; two bytes a turn
+        STA $07A1,X
+        INY
+        LDA ($00),Y
+        STA $07A2,X
+        INX
+        INX
+        INY
+        CPY #$20
+        BNE af1
+        CLC
+        JMP $E620
+afs:    JSR $C36B
+        JMP $E614

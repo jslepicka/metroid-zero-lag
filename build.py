@@ -1,4 +1,4 @@
-"""Build Metroid lag fix 1.0 from your own copy of Metroid (USA).
+"""Build Metroid: Zero Lag 1.1 from your own copy of Metroid (USA).
 
 usage: python build.py "Metroid (USA).nes" [output.nes] [--bps DIR] [--repack] [--allow-mismatch]
 
@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib
 import asm6502, stage1, stage2, title, bps
 
 PRG_CRC = 0x70080810          # Metroid (USA): 128K PRG, no CHR ROM
-OUT_PRG_CRC = 0xB55720CE      # the released build, header excluded
-DEFAULT_OUT = 'Metroid (USA) - Lag Fix 1.0.nes'
+OUT_PRG_CRC = 0x2F0CA721      # the released build, header excluded
+DEFAULT_OUT = 'Metroid (USA) - Zero Lag 1.1.nes'
 HEADERS = {                   # the two headers the release patches are made for
     'iNES header': bytes.fromhex('4E45531A080010000000000000000000'),
     'NES 2.0 header': bytes.fromhex('4E45531A080010080000070700000001'),
@@ -37,13 +37,12 @@ def build(prg, repack=False):
     asm6502.ROM_READ = lambda bank, a: prg[stage2.off(bank, a)]   # .rom lines copy from the input ROM
     rom = bytearray(HEADERS['iNES header'] + prg)
     stage1.build(rom)
-    used = stage2.build(rom, prg, repack)
-    title.apply(memoryview(rom)[16:])
+    used = stage2.build(rom, prg, repack)                # (the title screen is applied inside, lib/title.py)
     return bytes(rom[16:]), used
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Build Metroid lag fix 1.0 from Metroid (USA).')
+    ap = argparse.ArgumentParser(description='Build Metroid: Zero Lag 1.1 from Metroid (USA).')
     ap.add_argument('rom', help='Metroid (USA) ROM (.nes; iNES or NES 2.0 header, or none)')
     ap.add_argument('out', nargs='?', default=DEFAULT_OUT, help='output file (default: "%s")' % DEFAULT_OUT)
     ap.add_argument('--bps', metavar='DIR', help='also write the two release patches into DIR')
@@ -70,7 +69,7 @@ def main():
         os.makedirs(a.bps, exist_ok=True)
         for name, h in HEADERS.items():
             patch, literal = bps.encode(h + prg, h + new)
-            out = os.path.join(a.bps, 'Metroid (USA) - Lag Fix 1.0 (%s).bps' % name)
+            out = os.path.join(a.bps, 'Metroid (USA) - Zero Lag 1.1 (%s).bps' % name)
             open(out, 'wb').write(patch)
             print('Wrote %s (%d bytes, %d stored, the rest copied from the original)' % (out, len(patch), literal))
 

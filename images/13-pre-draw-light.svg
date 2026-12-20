@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 152" role="img" aria-label="Frame 1: the game finishes its step and starts drawing the next room in the spare time. The next interrupt pauses the drawing. Frame 2: after the game step, drawing resumes and finishes. Frame 3: Samus enters the room, and the game switches to the finished buffer." width="744" height="152"><rect x="0.5" y="0.5" width="743" height="151" rx="8" fill="#fbfcfd" stroke="#cfd6de"/>
+<line x1="24" y1="30" x2="24" y2="96" stroke="#cfd6de"/>
+<text x="27" y="24" text-anchor="start" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">NMI</text>
+<rect x="24" y="50" width="26" height="28" fill="#2a78d6" fill-opacity="1"/>
+<line x1="256" y1="30" x2="256" y2="96" stroke="#cfd6de"/>
+<text x="259" y="24" text-anchor="start" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">NMI</text>
+<rect x="256" y="50" width="26" height="28" fill="#2a78d6" fill-opacity="1"/>
+<line x1="488" y1="30" x2="488" y2="96" stroke="#cfd6de"/>
+<text x="491" y="24" text-anchor="start" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">NMI</text>
+<rect x="488" y="50" width="26" height="28" fill="#2a78d6" fill-opacity="1"/>
+<line x1="720" y1="30" x2="720" y2="96" stroke="#cfd6de"/>
+<rect x="52" y="50" width="112" height="28" fill="#44515f" fill-opacity="0.32"/>
+<text x="108" y="68" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231">game</text>
+<rect x="166" y="50" width="88" height="28" fill="#b2441e" fill-opacity="1"/>
+<text x="210" y="68" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#ffffff" font-weight="600">draw next</text>
+<rect x="284" y="50" width="126" height="28" fill="#44515f" fill-opacity="0.32"/>
+<text x="347" y="68" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231">game</text>
+<rect x="412" y="50" width="50" height="28" fill="#b2441e" fill-opacity="1"/>
+<text x="437" y="68" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#ffffff" font-weight="600">draw</text>
+<text x="475" y="68" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10px" fill="#687584">wait</text>
+<rect x="516" y="50" width="8" height="28" fill="#b2441e" fill-opacity="1"/>
+<rect x="526" y="50" width="140" height="28" fill="#44515f" fill-opacity="0.32"/>
+<text x="596" y="68" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231">game</text>
+<text x="694" y="68" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">wait</text>
+<text x="256" y="116" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">paused by the interrupt,</text>
+<text x="256" y="131" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">resumed after the next game step</text>
+<text x="520" y="116" text-anchor="start" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231">Samus enters: the finished</text>
+<text x="520" y="131" text-anchor="start" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231">buffer is switched in</text>
+</svg>

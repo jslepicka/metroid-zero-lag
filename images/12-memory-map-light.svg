@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 804 636" role="img" aria-label="Memory map. New code sits in page 1 of RAM, in unused and title-only work RAM, in place in the sound code of banks 0 to 5, in each bank's padding and in 18 freed pieces of the fixed bank. Bank 6 stores the RAM code and tables, which a loader copies into work RAM and page 1 whenever graphics load." width="804" height="636">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 804 636" role="img" aria-label="Memory map. New code sits in page 1 of RAM, in unused and title-only work RAM, in the area banks, in the sound code of banks 0 to 5, in each bank's padding and in freed pieces of the fixed bank. Two spare room buffers sit at the top of work RAM. Bank 6 stores the RAM code and tables, which a loader copies into RAM whenever graphics load." width="804" height="636">
           <rect x="-12.0" y="-12.0" width="804.0" height="636.0" rx="8" fill="#fbfcfd" stroke="#cfd6de" /><g transform="translate(0,0)"><text x="142" y="16" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">address</text>
           <text x="150" y="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">during play</text>
           <rect x="150" y="26" width="320" height="18" fill="#e9eef3" />
@@ -9,26 +9,26 @@
           <text x="160" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">page 1 variables</text>
           <rect x="150" y="64" width="320" height="34" fill="#f5e2d9" />
           <rect x="150" y="64" width="4" height="34" fill="#b2441e" />
-          <text x="142" y="77" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#b2441e">$0120</text>
-          <text x="162" y="78" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">room drawing: row setup</text>
+          <text x="142" y="77" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#b2441e">$0110</text>
+          <text x="162" y="78" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">room drawing: row setup and metatile loop</text>
           <text x="162" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">play mode only</text>
           <rect x="150" y="99" width="320" height="18" fill="#e9eef3" />
-          <text x="142" y="112" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$01A0</text>
-          <text x="160" y="112" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">stack (provably never below $01CA)</text>
+          <text x="142" y="112" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$01BC</text>
+          <text x="160" y="112" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">stack</text>
           <rect x="150" y="118" width="320" height="18" fill="#e9eef3" />
           <text x="142" y="131" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$0200</text>
           <text x="160" y="131" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">sprite list, game RAM</text>
           <rect x="150" y="154" width="320" height="22" fill="#e9eef3" />
           <text x="142" y="169" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$6000</text>
-          <text x="160" y="169" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">two room buffers</text>
+          <text x="160" y="169" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">the two rooms on screen</text>
           <rect x="150" y="177" width="320" height="18" fill="#e9eef3" />
           <text x="142" y="190" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$6800</text>
-          <text x="160" y="190" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">enemy and object tables</text>
+          <text x="160" y="190" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">enemy and object tables; new code in the gaps</text>
           <rect x="150" y="196" width="320" height="34" fill="#f5e2d9" />
           <rect x="150" y="196" width="4" height="34" fill="#b2441e" />
           <text x="142" y="209" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#b2441e">$6C74</text>
           <text x="162" y="210" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">new code</text>
-          <text x="162" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">status bar copy, sprite drawing, seam test</text>
+          <text x="162" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">status bar copy, sprite drawing, frozen enemies</text>
           <rect x="150" y="231" width="320" height="34" fill="#f5e2d9" />
           <rect x="150" y="231" width="4" height="34" fill="#b2441e" />
           <text x="142" y="244" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#b2441e">$6E00</text>
@@ -38,7 +38,7 @@
           <rect x="150" y="266" width="4" height="34" fill="#b2441e" />
           <text x="142" y="279" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#b2441e">$6F20</text>
           <text x="162" y="280" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">new code and flags</text>
-          <text x="162" y="294" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">end-of-room state, frozen-enemy test</text>
+          <text x="162" y="294" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">old-room cleanup, explosion sprites, Tourian notes</text>
           <rect x="150" y="301" width="320" height="18" fill="#e9eef3" />
           <text x="142" y="314" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$7000</text>
           <text x="160" y="314" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">world map</text>
@@ -47,14 +47,14 @@
           <text x="142" y="333" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#b2441e">$7400</text>
           <text x="162" y="334" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">new code</text>
           <text x="162" y="348" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">sprite-list clear, handler dispatch, hit tests,</text>
-          <text x="162" y="362" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">fill and metatile loops, room-fill table</text>
-          <rect x="150" y="369" width="320" height="18" fill="#e9eef3" />
-          <text x="142" y="382" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$77F0</text>
-          <text x="160" y="382" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">game and password data</text>
+          <text x="162" y="362" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">sprite loops, room fill and its table</text>
+          <rect x="150" y="369" width="320" height="18" fill="#f5e2d9" /><rect x="150" y="369" width="4" height="18" fill="#b2441e" />
+          <text x="142" y="382" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$7800</text>
+          <text x="162" y="382" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">spare buffers: the next rooms, drawn ahead</text>
           <rect x="150" y="404" width="320" height="40" fill="#e9eef3" />
           <text x="142" y="417" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$8000</text>
           <text x="160" y="420" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231">area bank (banks 1–5)</text>
-          <text x="160" y="435" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">sprite and metatile tables re-laid by the build</text>
+          <text x="160" y="435" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">tables re-laid, graphics compressed, new per-area code</text>
           <rect x="150" y="445" width="320" height="34" fill="#f5e2d9" />
           <rect x="150" y="445" width="4" height="34" fill="#b2441e" />
           <text x="142" y="458" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#b2441e">$B4BD</text>
@@ -68,26 +68,10 @@
           <text x="162" y="519" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">same bytes in all seven switchable banks</text>
           <rect x="150" y="540" width="320" height="66" fill="#e9eef3" />
           <text x="142" y="553" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="11px" fill="#687584">$C000</text>
-          <text x="160" y="556" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">fixed bank: 18 freed pieces, 1,904 bytes</text>
+          <text x="160" y="556" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">fixed bank: new code in 36 freed pieces</text>
           <rect x="160" y="566" width="300" height="16" fill="#f2f4f6" />
-          <g fill="#b2441e">
-            <rect x="187.37" y="566" width="4.85" height="16" />
-            <rect x="192.23" y="566" width="3.72" height="16" />
-            <rect x="196.00" y="566" width="1.5" height="16" />
-            <rect x="207.85" y="566" width="3.52" height="16" />
-            <rect x="279.41" y="566" width="1.5" height="16" />
-            <rect x="294.60" y="566" width="1.5" height="16" />
-            <rect x="299.16" y="566" width="2.44" height="16" />
-            <rect x="301.74" y="566" width="4.39" height="16" />
-            <rect x="306.23" y="566" width="3.17" height="16" />
-            <rect x="311.03" y="566" width="1.5" height="16" />
-            <rect x="346.94" y="566" width="1.5" height="16" />
-            <rect x="358.09" y="566" width="2.29" height="16" />
-            <rect x="380.66" y="566" width="4.12" height="16" />
-            <rect x="384.86" y="566" width="1.5" height="16" />
-            <rect x="387.94" y="566" width="1.5" height="16" />
-          </g>
-          <text x="160" y="598" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">now sprite loops, collision, the wall test, loaders and setup</text>
+          <g fill="#b2441e"><rect x="160.05" y="566" width="1.50" height="16" /><rect x="161.21" y="566" width="2.14" height="16" /><rect x="168.13" y="566" width="1.50" height="16" /><rect x="172.65" y="566" width="1.50" height="16" /><rect x="176.37" y="566" width="1.50" height="16" /><rect x="179.56" y="566" width="1.50" height="16" /><rect x="180.76" y="566" width="1.50" height="16" /><rect x="185.84" y="566" width="1.50" height="16" /><rect x="187.19" y="566" width="1.50" height="16" /><rect x="187.37" y="566" width="4.85" height="16" /><rect x="192.23" y="566" width="3.72" height="16" /><rect x="196.00" y="566" width="1.50" height="16" /><rect x="201.67" y="566" width="1.50" height="16" /><rect x="207.85" y="566" width="3.52" height="16" /><rect x="212.08" y="566" width="1.50" height="16" /><rect x="279.40" y="566" width="1.50" height="16" /><rect x="294.60" y="566" width="1.50" height="16" /><rect x="299.16" y="566" width="2.44" height="16" /><rect x="301.74" y="566" width="1.50" height="16" /><rect x="301.93" y="566" width="4.21" height="16" /><rect x="306.23" y="566" width="3.17" height="16" /><rect x="311.03" y="566" width="1.50" height="16" /><rect x="346.93" y="566" width="1.50" height="16" /><rect x="358.08" y="566" width="1.50" height="16" /><rect x="358.63" y="566" width="1.68" height="16" /><rect x="369.09" y="566" width="3.70" height="16" /><rect x="373.17" y="566" width="1.50" height="16" /><rect x="380.66" y="566" width="4.12" height="16" /><rect x="384.85" y="566" width="1.50" height="16" /><rect x="385.51" y="566" width="1.50" height="16" /><rect x="387.44" y="566" width="1.50" height="16" /><rect x="387.93" y="566" width="1.50" height="16" /><rect x="400.38" y="566" width="1.50" height="16" /><rect x="428.32" y="566" width="1.50" height="16" /><rect x="450.55" y="566" width="1.50" height="16" /><rect x="459.32" y="566" width="1.50" height="16" /></g>
+          <text x="160" y="598" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">sprites, collision, walls, background drawing, loaders</text>
           <rect x="566" y="196" width="204" height="148" rx="4" fill="#e9eef3" />
           <text x="580" y="216" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#142231" font-weight="600">Bank 6 (graphics)</text>
           <text x="580" y="232" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#687584">mapped only while graphics load</text>
@@ -100,7 +84,7 @@
             <rect x="736.06" y="242" width="19.08" height="12" />
           </g>
           <text x="580" y="272" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">3.3K of unread blocks now hold</text>
-          <text x="580" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">the 1.9K image of the RAM code,</text>
+          <text x="580" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">the image of the RAM code,</text>
           <text x="580" y="306" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">the graphics table and lists,</text>
           <text x="580" y="322" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#44515f">a room-fill table per area</text>
           <path d="M566 210 C 522 210, 522 81, 478 81" stroke="#b2441e" stroke-width="1.5" fill="none" />

@@ -4,11 +4,14 @@
 ; (.rom).
 
 ;@chunk HookSolid $D976
-        JMP SolidFast           ; the loop at $D983 runs from SfDL, subroutines inline
+        JMP SolidFast           ; the loop at $D983, rewritten (below)
 
 ;@chunk SolidFast
-SolidFast: .rom $D976,13          ; SamusCollisionWithSolidEntities: setup
-        LDA #$04                ; enemy status 4 = frozen; slots $50 down to $00 as the loop
+; SamusCollisionWithSolidEntities ($D976): Samus against every frozen enemy (status 4), slots $50 down to $00,
+; stopping at the first she stands on ($7D = 1), then the elevator ($D9A3: there with Y = 0 and $06/$08/$0A
+; Samus's position, as the original has them). Callers read only $0307, $7D and $030A afterwards.
+SolidFast: .rom $D976,8           ; $0307 = $7D = 0, Y = 0
+        LDA #$04                ; most of the time nothing is frozen
         CMP $6B44
         BEQ SfAny
         CMP $6B34
@@ -21,86 +24,121 @@ SolidFast: .rom $D976,13          ; SamusCollisionWithSolidEntities: setup
         BEQ SfAny
         CMP $6AF4
         BEQ SfAny
-        LDX #$F0                ; as the loop leaves it: X=$F0, C=0, V=0
-        CLC
-        CLV
-        JMP $D9A3
+        JMP SfE
 SfAny:  LDX #$50
-        JMP SfDL
+        JMP SfL
 
-;@chunk SfDone
-SfDone: JMP $D9A3               ; X, Y, C, V as the loop left them
+;@chunk SfE
+SfE:    LDA $0320               ; the elevator, as $D9A3
+        BEQ sfr
+        LDY #$00
+        JSR $F186
+        JMP $D9AA
+sfr:    RTS
 
-;@chunk SfTest
-SfTest: .rom $F152,13             ; GetEnemyXSlotPosition
-        .rom $F17F,6              ; GetEnemyXSlotPosition, after its JMP $F17F
-        LDA $0A
-        EOR $0B
-        BNE SfX
+;@chunk SfLoop
+; One slot. Same nametable (and Y = 0): the radius sums ($6AF5,X + $0301, $6AF6,X + $0302) are below 256 for
+; every enemy and Samus, so |d| < r0 + r1 is |d| - r0 < r1 when |d| >= r0. When both tests pass the pair
+; overlaps, and CheckCollisionOfXSlotAndYSlot ($F1FA) would only work out what is set here: $10 = 4, +2 if the
+; enemy is above her (dy < 0), +1 if it is left of her (dx < 0); $11 = |dy|; $04 = the y radius sum.
+sfy:    JMP SfY                 ; (here so that the branches to them, below, are short and usually not taken)
+sfx:    JMP ($955E)             ; SfX through the area bank's vector: SfX itself, or Tourian's SXT (asm/area.asm)
+SfL:    LDA $6AF4,X
+        CMP #$04
+        BNE SfN
+        TYA                     ; Y is |dy| + 1 after a hit that was not "standing on it" (the original leaves it
+        BNE sfy                 ;  so, and measures the remaining enemies with $0301+Y, $0302+Y: so does this)
+        LDA $6AFB,X
+        EOR $030C
+        LSR A
+        BCS sfx                 ; different nametables
+        LDA $0400,X
+        SEC
+        SBC $030D
+        BCS sv1
+        EOR #$FF
+        ADC #$01
+        SEC
+sv1:     SBC $0301
+        BCC sv2
+        CMP $6AF5,X
+        BCS SfN
+sv2:     LDA $0401,X
+        SEC
+        SBC $030E
+        BCS sv3
+        EOR #$FF
+        ADC #$01
+        SEC
+sv3:     SBC $0302
+        BCC sv4
+        CMP $6AF6,X
+        BCS SfN
+sv4:     LDA $0401,X
+        CMP $030E               ; C = 1: dx >= 0
+        LDA #$02
+        ROL A
+        EOR #$01
+        STA $10
         LDA $6AF5,X
-        .rom $F1E0,6              ; $F1E0 inline: CLC / ADC $0301,Y / STA $04
-        .rom $F202,5              ; as $F202: LDA $07 / SEC / SBC $06
-        BCS f1
+        CLC
+        ADC $0301
+        STA $04
+        LDA $0400,X
+        SEC
+        SBC $030D
+        BCS sv5
         EOR #$FF
         ADC #$01
-f1:     CMP $04
-        BCC f1k
-        JMP SfDS
-f1k:
-        LDA $6AF6,X
-        .rom $F1D9,6              ; $F1D9 inline: CLC / ADC $0302,Y / STA $05
-        .rom $F23A,5              ; as $F23A: LDA $09 / SEC / SBC $08
-        BCS f2
-        EOR #$FF
-        ADC #$01
-f2:     CMP $05
-        BCS fx1
-        JMP FBslow
-fx1:    JMP SfDS
-; Different nametables. $F1FA needs both |dy| < $04 and |dx| < $05; the axis the nametable doesn't
-; split (x in a vertical room, y in a horizontal one) is the plain 8-bit difference there too, so a
-; miss on that axis is the same reject. Anything else takes the full check.
-SfX:    LDA $49
-        AND #$02
-        BNE SfXh
-        LDA $6AF6,X               ; vertical room: x
-        .rom $F1D9,6              ; $F1D9 inline: CLC / ADC $0302,Y / STA $05
-        .rom $F23A,5              ; as $F23A: LDA $09 / SEC / SBC $08
-        BCS f3
-        EOR #$FF
-        ADC #$01
-f3:     CMP $05
-        BCS fx2
-        JMP FBslow
-fx2:    JMP SfDS
-SfXh:   LDA $6AF5,X               ; horizontal room: y
-        .rom $F1E0,6              ; $F1E0 inline: CLC / ADC $0301,Y / STA $04
-        .rom $F202,5              ; as $F202: LDA $07 / SEC / SBC $06
-        BCS f4
-        EOR #$FF
-        ADC #$01
-f4:     CMP $04
-        BCS fx3
-        JMP FBslow
-fx3:    JMP SfDS
+        INC $10
+        INC $10
+sv5:     STA $11
+        JMP SfH
+SfN:    TXA
+        SEC
+        SBC #$10
+        TAX
+        BPL SfL
+        JMP SfE
 
-;@chunk SfSlow
-; Close enough that the quick rejects can't decide: the original radius sums ($F1BF) and exact test
-; ($F1FA), then the loop's hit handling, as at $D98D-$D99C.
-FBslow: JSR $F1BF
-        JSR $F1FA
-        BCS SfDS
-        .rom $D9BA,13             ; SamusCollisionWithSolidEntities: hit handling ($D9BA-$D9D2)
-SfNo:   .rom $D9C7,12
-SfE8:   BNE SfDS
+;@chunk SfCross
+; Different nametables, or Y not 0: the original's own tests, after a quick reject on the axis the nametable
+; does not split (as 1.0 did).
+SfY:    STY $0F                 ; ($0F: CheckCollisionOfXSlotAndYSlot sets it again)
+        LDY #$00
+        JSR $F186               ; Samus's position needs Y = 0
+        LDY $0F
+        JSR $F152
+        JSR $F1BF
+        JMP SfZ
+SfX:    .rom $FB4B,9
+        LDA $49
+        AND #$02
+        BNE sxh
+        LDA $09                 ; vertical room: x
+        SEC
+        SBC $08
+        BCS sx1
+        EOR #$FF
+        ADC #$01
+sx1:    CMP $05
+        BCS sxn
+        BCC SfZ
+sxh:    LDA $07                 ; horizontal room: y
+        SEC
+        SBC $06
+        BCS sx2
+        EOR #$FF
+        ADC #$01
+sx2:    CMP $04
+        BCS sxn
+SfZ:    JSR $F1FA
+        BCS sxn
+SfH:    JSR $D9BA               ; the original's hit handling: Z = 1 when she stands on it
+        BNE sxn
         INC $7D
-        JMP SfDone
-SfDS:   .rom $F1F4,5              ; Xminus16 inline
-        BMI SfOut
-SfDL:   .rom $D983,5              ; LDA $6AF4,X / CMP #$04, as the loop at $D983
-        BNE SfDS
-        JMP SfTest
-SfOut:  JMP SfDone
+        JMP SfE
+sxn:    JMP SfN
 
 ;@chunk CrossX
 ; FastHit's CrossNT (WRAM $76A8) jumps here: vertical rooms take VFast, horizontal ones carry on.
@@ -109,11 +147,6 @@ CrossX: LDA $49
         BNE cx1
         JMP VFast
 cx1:    JMP $76AE
-
-;@chunk VTail
-VTail:  BCS VT1                 ; C=1: reject (RTS to FastHit's caller); C=0: full check
-        JMP $F140
-VT1:    RTS
 
 ;@chunk VFast
 ; FastHit across the nametable seam, vertical room ($49 & 2 = 0). X = enemy, Y = object, $07/$09/$0B from
@@ -130,17 +163,17 @@ VFast:  LDA $6AF5,X
         BCC vA0
         LDA $05                 ; $0B=1, no borrow: |W|-16 = d+240, needs d < 16
         CMP #$10
-        BCS vrej
+        BCS vr
         ADC #$F0
         CMP $04
-        BCS vrej
+        BCS vr
         BCC vx
 vA0:    LDA $05                 ; $0B=1, borrow: |W|-16 = d-16, needs d >= 16
         SEC
         SBC #$10
         BCC vrej
         CMP $04
-        BCS vrej
+        BCS vr
         BCC vx
 vB:     BCC vB0
         LDA #$F0                ; $0B=0, no borrow: |W|-16 = 240-d, needs d <= 240
@@ -148,7 +181,7 @@ vB:     BCC vB0
         SBC $05
         BCC vrej
         CMP $04
-        BCS vrej
+        BCS vr
         BCC vx
 vB0:    LDA $05                 ; $0B=0, borrow: |W|-16 = 496-d, needs d >= 241
         CMP #$F1
@@ -157,7 +190,7 @@ vB0:    LDA $05                 ; $0B=0, borrow: |W|-16 = 496-d, needs d >= 241
         SEC
         SBC $05
         CMP $04
-        BCS vrej
+        BCS vr
 vx:     LDA $6AF6,X
         .rom $F1D9,6              ; $F1D9 inline: CLC / ADC $0302,Y / STA $05
         LDA $09
@@ -167,14 +200,23 @@ vx:     LDA $6AF6,X
         EOR #$FF
         ADC #$01
 vx1:    CMP $05
-        BCS vrej
-        CLC
-        JMP VTail
+        BCS vr
+        JMP $F140               ; C = 0 here: the full test (as the original's $F140)
 vrej:   SEC
-        JMP VTail
+vr:     RTS                     ; C = 1: reject, back to FastHit's caller
 
 ;@chunk CrossP $76A8
         JMP CrossX              ; (WRAM: FastHit's CrossNT, patched each time WLoad runs)
         NOP
         NOP
         NOP
+
+;@chunk FullP $76A0
+        JMP ($8D5E)             ; (WRAM: FastHit's same-nametable exit, was JMP $F140; each area bank's vector at $8D5E
+                                ;  holds $F140, or Tourian's HTA)
+
+;@chunk CrossJ0 $76E2
+        JMP ($8D5E)             ; (WRAM: FastHit's horizontal-room seam exits, enemy on name table 0 / 1; was JMP $F140)
+
+;@chunk CrossJ1 $76F7
+        JMP ($8D5E)

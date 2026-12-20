@@ -14,6 +14,8 @@ NewBG:  BNE nbs
         .rom $E7E0,9              ; LE7DE+$2
 nb1:    .rom $E7E9,6              ; LE7E6+$3
         BEQ nbd
+        LDY $71                 ; the Mother Brain test does nothing unless a Samus projectile is being updated
+        BEQ nb2                 ; ($A142: TAY / LDA $71 / BEQ: A kept; Y is reloaded at $D651)
         LDY $23
         CPY #$03
         BNE nb2

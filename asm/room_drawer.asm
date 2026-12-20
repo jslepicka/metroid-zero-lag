@@ -18,6 +18,29 @@ PVT  = $6FF4                    ; RowEndA pair values, per object: +0 upper half
 RCNT = $6FF7                    ; RowEndA / DEnd: metatile count
 TB   = $74FE                    ; this area's fill table (48 bytes, one per room), copied by WLoad
 TBTAG = $752E                   ; the area bank it was copied for
+; The drawer keeps its working values in zero page the original never uses, $F1-$F7, where the original's
+; drawing uses $00, $01, $02, $03, $0E, $10 and $11; when a room is finished they are copied to those (DTail),
+; so the game finds what the original leaves there. That lets a room be drawn ahead of time (asm/flip.asm)
+; without touching anything the game uses.
+; Pre-drawing: $22 is $80 while the pre-drawer runs; $F8 says a pre-draw is in progress (1, 3 or $83 not started,
+; 2 or $82 suspended) and $F9 is its room (also the room of a draw in the entry pass). In work RAM the original
+; never uses ($6800-$682F):
+FIN0 = $6800                    ; what a finished pre-draw leaves in zero page, per name table (17 bytes, ZD's order)
+FIN1 = $6811
+SS1  = $6822                    ; the stack pointer of the suspended pre-drawer ($F8 = $82: its interrupt frame right above)
+RA   = $32                      ; and its A, X, Y (SpareMem32, SpareMem0724: nothing in the game reaches them)
+RX   = $0724
+RY   = $0725
+PY   = $6823                    ; the map cell being looked at (y, x)
+PX   = $6824
+PA   = $6825                    ; scroll axis: 0 vertical, 1 horizontal
+PS   = $6826                    ; scroll position on that axis
+GD   = $6827                    ; Gen: the bits to change
+TAG0 = $6828                    ; the room finished in each name table's spare buffer ($FF: none)
+MK0  = $682A                    ;  and its end marker ($FD or $FF)
+PDNT = $682C                    ; the name table of the pre-draw in progress
+PN   = $682D                    ; candidate name table
+PL   = $682E                    ; the pass counter when there was nothing left to pre-draw
 
 ;@chunk RJ $EA3F
         JMP FD
@@ -25,11 +48,27 @@ TBTAG = $752E                   ; the area bank it was copied for
         JMP DR                  ; SetupRoom's $FE path (no room uses the placeholder)
 
 ;@chunk FD
-FD:     .rom $EA3F,19             ; SetupRoom+$14
-        INC $33
-        BNE fd1
-        INC $34
-fd1:    JSR $EA05               ; SelectRoomRAM: $39/$3A
+; The name table's buffers were switched at the start of SetupRoom (FlipF, asm/flip.asm). If the room was
+; pre-drawn into the one now in use, nothing is drawn (Hit). Otherwise draw it now, which ends any pre-draw
+; in progress.
+FD:     JSR $EB85               ; the name table the room goes on
+        TAX
+        LDA TAG0,X
+        CMP $5A
+        BNE fdm
+        JMP Hit
+fdm:    LDA #$FF
+        STA TAG0,X
+        LDA #$00
+        STA $F8
+        LDA $02                 ; (the attribute pointer stays as it is if no object changes the attributes)
+        STA $F3
+        LDA $03
+        STA $F4
+        LDA $5A
+        STA $F9
+        JSR FDp
+        JSR $EA05               ; SelectRoomRAM: $39/$3A
 AfterSel:
         LDX $23                 ; area bank: the four tile tables are M apart
         LDA $3F
@@ -60,26 +99,49 @@ AfterSel:
         LDX $23                 ;  fill (TB: this area's table, copied by WLoad; byte offset of the first
         CPX TBTAG               ;  store to run, 45 = none)
         BNE fd6
-        LDX $5A
+        LDX $F9
         LDA TB,X
 fd6:    SEC
         SBC #$3A                ; the loop's branch back to that store (it ends 58 bytes on)
-        LDY #$FF                ; (the loop's INY makes it 0)
-        LDX $3A
-        CPX #$64
-        BEQ fd7
         STA FAB+1
+        JSR Gen                 ; the stores' high bytes, for the buffer in $3A
+        LDY #$FF                ; (the loop's INY makes it 0)
         LDA #$FF
         JMP FAI
-fd7:    STA FBB+1
-        LDA #$FF
-        JMP FBI
 MTab:   .byte $MT1,$MT2,$MT3,$MT4,$MT5
 
-;@chunk FillA_W
-; Half $6000 (B: $6400): name table to $FF, attribute table to the room fill. The rows go outside in, so
-; the covered top and bottom rows the table skips are the first stores; entered at the INY (Y = $FF) with
-; the branch back patched to the first store to run.
+;@chunk FDp_Q
+; A = room: $33/$34 = its data after the palette byte, $68 = the palette (as SetupRoom from $EA41).
+FDp:    .rom $EA41,17             ; SetupRoom+$16
+        INC $33
+        BNE fp1
+        INC $34
+fp1:    RTS
+
+;@chunk Gen
+; Point the fill's 16 stores at the buffer whose high byte is in $3A: the buffers' high bytes differ in the
+; same bits for every store.
+Gen:    LDA FA0+2
+        EOR $3A
+        BEQ gn9
+        STA GD
+        LDA FA0+50
+        EOR GD
+        STA FA0+50
+        LDY #$2C
+gn1:    LDA FA0,Y
+        EOR GD
+        STA FA0,Y
+        DEY
+        DEY
+        DEY
+        BPL gn1
+gn9:    RTS
+
+;@chunk Fill_W
+; Name table to $FF, attribute table to the room fill. The rows go outside in, so the covered top and bottom
+; rows the table skips are the first stores; entered at the INY (Y = $FF) with the branch back patched to the
+; first store to run. The addresses are set by Gen.
 FA0:    STA $6000,Y
         STA $6380,Y
         STA $6040,Y
@@ -103,38 +165,14 @@ FAI:    INY
 FAB:    BNE FA0
         JMP FillE
 
-;@chunk FillB_W
-FB0:    STA $6400,Y
-        STA $6780,Y
-        STA $6440,Y
-        STA $6740,Y
-        STA $6480,Y
-        STA $6700,Y
-        STA $64C0,Y
-        STA $66C0,Y
-        STA $6500,Y
-        STA $6680,Y
-        STA $6540,Y
-        STA $6640,Y
-        STA $6580,Y
-        STA $6600,Y
-        STA $65C0,Y
-        LDA PV
-        STA $67C0,Y
-        LDA #$FF
-FBI:    INY
-        CPY #$40
-FBB:    BNE FB0
-        JMP FillE
-
 ;@chunk FillE
 ; As InitTables leaves it: $00 = 0, $01 = page + 3 (X and Y are set again before they matter).
 FillE:  LDA #$00
-        STA $00
+        STA $F1
         LDA $3A
         CLC
         ADC #$03
-        STA $01
+        STA $F2
         JMP DR
 
 ;@chunk DR
@@ -147,17 +185,17 @@ DR:     LDY #$00
         BNE de0                 ; $FF: end of the room
         JMP $EABC
 de0:    JMP DEnd
-DRO:    STA $0E                 ; position %yyyyxxxx
+DRO:    STA $F5                 ; position %yyyyxxxx
         ASL A
         ASL A
         AND #$C0
         STA $37
-        LDA $0E
+        LDA $F5
         AND #$0F
         ASL A
         ORA $37
         STA $37
-        LDA $0E
+        LDA $F5
         ASL A
         ROL A
         ROL A
@@ -217,7 +255,7 @@ d3:     JMP DR
 ;@chunk DS
 ; The object's structure rows. Per row, as the original: $0E = n, $00/$01 = row start; stop at $FF or where
 ; the row would reach the attribute table. RowEnd (after a row) falls into DS.
-RowEnd: LDA $0E                 ; structure += n + 1
+RowEnd: LDA $F5                 ; structure += n + 1
         SEC
         ADC $35
         STA $35
@@ -235,20 +273,20 @@ DS:     LDY #$00
         RTS
 ds0:    TAX
         .rom $EF13,6              ; n = low nibble, 0 means 16
-ds1:    .rom $EF19,2
+ds1:    STA $F5
         ASL A
-        STA $11                 ; 2n (scratch: $11 is set at the end)
+        STA $F7                 ; 2n (scratch: $11 is set at the end)
         TXA
         AND #$F0
         LSR A
         LSR A
         LSR A                   ; 2 * x offset, carry clear
         ADC $37
-        STA $00
+        STA $F1
         TAX                     ; X = position in the page
         LDA $38
         ADC #$00
-        STA $01
+        STA $F2
         CMP S0+2                ; the stores' page (the same for most rows; harmless if the row then stops)
         BEQ ok
         STA S0+2
@@ -264,10 +302,10 @@ ok:     AND #$03                ; the half's last page: stop at the attribute ta
 ok2:    TXA                     ; end position: start + 2n, or the end of the line if the row reaches it
         ORA #$E0
         CLC
-        ADC $11
+        ADC $F7
         BCS clip
         TXA
-        ADC $11
+        ADC $F7
 ce:     STA CE+1
         LDA $35                 ; metatile bytes from ($35)+1
         SEC
@@ -307,45 +345,47 @@ MX:     JMP RowEnd              ; RowEnd, or RowEndA for an object whose palette
 ; The row's attribute updates (palette SHP) for the metatiles from $00 to the end position, in the original's
 ; order per byte. Leaves $02/$03 at the last metatile's attribute byte, as UpdateAttrib does.
 RowEndA:
-        LDA $00                 ; attribute row: lo = $C0 | ((hi&3)<<1 | lo>>7) << 3, hi = (hi & 4) | $63
+        LDA $F1                 ; attribute row: lo = $C0 | ((hi&3)<<1 | lo>>7) << 3, hi = (hi & 4) | $63
         ASL A
-        LDA $01
+        LDA $F2
         AND #$03
         ROL A
         ASL A
         ASL A
         ASL A
         ORA #$C0
-        STA $02
+        STA $F3
         LDA $3A
         ORA #$03
-        .rom $EFC4,6              ; quadrant pair: 2 in the lower half of the attribute block
+        STA $F4
+        LDX #$00                ; quadrant pair: 2 in the lower half of the attribute block
+        BIT $F1
         BVC ra1
         LDX #$02
 ra1:    LDA CE+1                ; metatiles in the row
         SEC
-        SBC $00
+        SBC $F1
         LSR A
         STA RCNT
-        LDA $00                 ; first byte; C = odd first column
+        LDA $F1                 ; first byte; C = odd first column
         AND #$1F
         LSR A
         LSR A
         TAY
         BCC ra2
         LDA $EFF5,X             ; odd first column: the byte's second quadrant alone
-        AND ($02),Y
+        AND ($F3),Y
         ORA SHP+1,X
-        STA ($02),Y
+        STA ($F3),Y
         INY
         DEC RCNT
         BEQ rad
 ra2:    LSR RCNT                ; pairs in one byte
         BEQ ra3
-ra5:    LDA ($02),Y
+ra5:    LDA ($F3),Y
         AND PMC,X
         ORA PVT,X
-        STA ($02),Y
+        STA ($F3),Y
         INY
         DEC RCNT
         BNE ra5
@@ -353,14 +393,14 @@ ra3:    LDA #$02                ; the last column even (bit 1 of the end positio
         BIT CE+1
         BEQ rad
         LDA $EFF4,X
-        AND ($02),Y
+        AND ($F3),Y
         ORA SHP,X
-        STA ($02),Y
+        STA ($F3),Y
         INY
 rad:    DEY                     ; $02 = the last metatile's byte
         TYA
-        ORA $02
-        STA $02
+        ORA $F3
+        STA $F3
         JMP RowEnd
 PMC:    .byte $F0,$00,$0F
 
@@ -370,49 +410,60 @@ PMC:    .byte $F0,$00,$0F
 ; $0E = n - drawn + 1 if it stopped at the end of the line, else 0. $11 = 4m + 4 of the last metatile drawn,
 ; $10 = 0. Then A = the marker, X = $FF, Y = 0.
 DEnd:   PHA
-        LDA $01
+        LDA $F2
         AND #$03
         CMP #$03
         BNE dn1
-        LDA $00
+        LDA $F1
         CMP #$A0
         BCS dn3
 dn1:    LDA CE+1
         SEC
-        SBC $00
+        SBC $F1
         LSR A
         STA RCNT                ; drawn
         LDA CE+1
-        CMP $00                 ; below the start: the row ended at the end of the page
-        STA $00
+        CMP $F1                 ; below the start: the row ended at the end of the page
+        STA $F1
         BCS dn2
-        INC $01
+        INC $F2
 dn2:    AND #$1F
         BNE dn2a
-        LDA $0E
+        LDA $F5
         SEC
         SBC RCNT
         CLC
         ADC #$01
         BNE dn2b
 dn2a:   LDA #$00
-dn2b:   STA $0E
+dn2b:   STA $F5
 dn3:    LDA SF+1                ; the last metatile drawn is just before the metatile address
         SEC
         SBC #$01
-        STA $10
+        STA $F6
         LDA SF+2
         SBC #$00
-        STA $11
+        STA $F7
         LDY #$00
-        LDA ($10),Y
+        LDA ($F6),Y
         ASL A
         ASL A
         CLC
         ADC #$04
-        STA $11
-        STY $10
+        STA $F7
+        STY $F6
+DTail:  BIT $22
+        BPL dt1
         PLA
+        JMP PDone               ; a pre-draw ends here
+dt1:    LDX #$06                ; the working values, to where the original leaves them
+dt2:    LDY ZO,X
+        LDA $F1,X
+        STA $0000,Y
+        DEX
+        BPL dt2
+        LDY #$00
+dt3:    PLA
         LDX #$FF
         CMP #$FD
         BEQ de1

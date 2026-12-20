@@ -4,12 +4,13 @@ Every byte of the target that comes from the original is encoded as a copy from 
 data: unchanged bytes (SourceRead), runs of 4 or more bytes found anywhere in the original (SourceCopy: moved code
 and tables), the tables the build rearranges (every 2nd, 3rd or 4th byte of an original table: placement tables,
 metatile tables), and single values the build takes from the original (the graphics load lists' block numbers,
-the cannon frames' tiles and offsets), each copied from its exact place. Only new code and computed values are
+the cannon frames' tiles and offsets, the tile bytes inside the compressed graphics), each copied from its exact
+place. Only new code and computed values are
 stored in the patch itself. decode() is an independent reader used to check every patch written.
 """
 import zlib
 import frames
-from stage2 import PLACE_EN, PLACE_OBJ, GLIST, GFX_CODE, off
+from stage2 import PLACE_EN, PLACE_OBJ, GLIST, GFX_CODE, GFX_SPLIT, ZL_E21, gfx_entries, off
 
 H = 16
 
@@ -20,6 +21,29 @@ def vlq(n):
         x = n & 0x7F; n >>= 7
         if n == 0: out.append(0x80 | x); return bytes(out)
         out.append(x); n -= 1
+
+
+def compressed_tiles(src, tgt):
+    """{target offset: source offset} for the tile bytes inside the run-length encoded graphics (literal bytes and the
+    repeated value of each run), from the block of the original they encode."""
+    table = [tuple(src[H + off(7, 0xC6E0) + 7 * k + i] for i in range(7)) for k in range(29)]
+    block = {k: (e[0], e[1] | e[2] << 8) for k, e in enumerate(table)}                     # entry -> (bank, address) in the original
+    block[GFX_SPLIT['ridley'][0]] = GFX_SPLIT['ridley'][1][:2]
+    block.update({k: e[:2] for k, e in GFX_SPLIT['new']})
+    d = {}
+    for k, e in enumerate(gfx_entries(tgt[H:H + 0x20000], 29 + len(GFX_SPLIT['new']))):
+        if not e[6] & 0x80: continue                                                       # not compressed
+        bank, a, n = e[0], e[1] | e[2] << 8, 0; sb, sa = block[k]
+        if k == 21: sa = ZL_E21[1][1] | ZL_E21[1][2] << 8                                  # the title's load starts earlier
+        at = lambda x: H + off(bank, x)
+        while True:
+            c = tgt[at(a)]; a += 1
+            if c == 0xFF: break
+            if c == 0xFE: a = tgt[at(a)] | tgt[at(a + 1)] << 8; continue
+            m = c + 1 if c < 0x80 else 1
+            for i in range(m): d[at(a + i)] = H + off(sb, sa + n + i)
+            a += m; n += c + 1 if c < 0x80 else c - 0x7D
+    return d
 
 
 def derived_bytes(src, tgt):
@@ -56,6 +80,7 @@ def derived_bytes(src, tgt):
                    all(tgt[t + i] == v for i, (v, q) in enumerate(vals) if q is not None))
         for i, (v, q) in enumerate(vals):
             if q is not None: d[hit + i] = q
+    d.update(compressed_tiles(src, tgt))
     return {t: s for t, s in d.items() if tgt[t] == src[s]}
 
 

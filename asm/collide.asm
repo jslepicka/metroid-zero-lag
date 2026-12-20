@@ -70,31 +70,30 @@ FastHit:
         EOR $6AFB,X
         LSR A
         BCS CrossNT             ; different nametables
-        LDA $6AF5,X
-        CLC
-        ADC $0301,Y
-        STA $04
-        LDA $07
-        SEC
+        LDA $07                 ; |dy| against $6AF5,X + $0301,Y: the sum is below 256 for every pair, so the
+        SEC                     ;  test is |dy| - r0 < r1 when |dy| >= r0 ($04/$05 are not needed: $F140 sets them)
         SBC $030D,Y
         BCS FH1
         EOR #$FF
-        ADC #$01                ; C=0 here: A = -A
-FH1:    CMP $04
+        ADC #$01
+        SEC
+FH1:    SBC $0301,Y
+        BCC FH2
+        CMP $6AF5,X
         BCS Rej
-        LDA $6AF6,X
-        CLC
-        ADC $0302,Y
-        STA $05
-        LDA $09
+FH2:    LDA $09
         SEC
         SBC $030E,Y
-        BCS FH2
+        BCS FH3
         EOR #$FF
         ADC #$01
-FH2:    CMP $05
+        SEC
+FH3:    SBC $0302,Y
+        BCC Full
+        CMP $6AF6,X
         BCS Rej
 Full:   JMP $F140
+        .byte $EA,$EA,$EA,$EA   ; (unused: keeps Rej and CrossNT where stage 2 patches them)
 Rej:    RTS
 
 ; Pair straddles the nametable seam. In a vertically scrolling room ($49&2 == 0) the

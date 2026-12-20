@@ -1,41 +1,41 @@
 ; Sound engine (NMI, every frame): the routine at $B4BD in the code banks 0-5 share. With A = a channel
 ; group's request bits and X = its table ($B200+X: four bytes to $E0-$E3, one to $065C), it finds the first
-; request bit and leaves its handler pointer in $E2/$E3 (or the table's default). The original copies with
-; ($E4),Y and finds the bit by shifting $064D in memory eight times, ~265 cycles with no request, about ten
-; times a frame. Same exits: no request: A = 0, Y = $10, C = 1, Z = 1, N = 0; request: Y = 2i+1, A = the
-; request bits, C = 1; $E0-$E5, $064D and $065C as the original; X and V kept. $B4EE must stay an RTS: the
-; handler tables point at it (and nothing reads these bytes as data in banks 0-5, checked by watching every read).
+; request bit and leaves its handler pointer in $E2/$E3 (or the table's default). The original copies the five
+; bytes with ($E4),Y and finds the bit by shifting $064D in memory, ~265 cycles with no request, about ten times
+; a frame. Same exits: no request: A = 0, Y = $10, C = 1, Z = 1, N = 0; request: Y = 2i+1, A = the request bits,
+; C = 1; $E2, $E3, $064D and $065C as the original; X and V kept. $E0/$E1 are written only when there is a
+; request and $E4/$E5 never: the original reads $E0/$E1 only right after a request ($B4EF) or after setting them
+; ($B384), and $E4/$E5 only in its own copy loop. $B4EE must stay an RTS: the handler tables point at it (and
+; nothing reads these bytes as data in banks 0-5, checked by watching every read).
 
 ;@chunk SndJ $B4BD
         STA $064D
-        STX $E4
-        LDA #$B2
-        STA $E5
-        LDA $B200,X
-        STA $E0
-        LDA $B201,X
-        STA $E1
-        LDA $B202,X
-        STA $E2
-        LDA $B203,X
-        STA $E3
-        LDA $B204,X
-        .rom 0:$B4D5,8            ; CopyMap+$B97
-        BEQ sn0
+        LDY $B204,X
+        STY $065C
+        LDY $B202,X
+        STY $E2
+        LDY $B203,X
+        STY $E3
+        TAY
         BNE sw
-sn0:    LDY #$10                ; (the RTS stays at $B4EE: the tables' default handler)
-        LDA #$00
-        SEC
+        LDY #$10                ; no request (A = 0): Z = 1, N = 0, C = 1 from the compare
+        CMP #$00
         RTS
-sw:     PHA
+sw:     LDY $B200,X
+        STY $E0
+        LDY $B201,X
+        STY $E1
+        LDY #$00
+        PHA
 sl:     ASL A
-        BCS sf
+        BCS SndF
         INY
         INY
         BNE sl
-sf:     JMP SndF
+        .byte $EA,$EA           ; (unused)
+        RTS                     ; $B4EE
 
-;@chunk SndF_P
+;@chunk SndF $B4EF
 SndF:   .rom 0:$B4EF,9            ; as $B4EF-$B4F6, then $B4EA-$B4EE ($064D was never changed)
         PLA
         RTS
