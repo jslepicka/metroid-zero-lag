@@ -19,6 +19,8 @@ Metroid: Zero Lag is a patch that removes the slowdown from Metroid for the NES.
 
 A lag frame is a video frame that starts before the game has finished its work for the previous one. The screen isn't updated and the game falls one frame behind. [How it's measured](docs/how-it-works.md#measurement).
 
+Version 1.0 removed the slowdown during play. Its remaining lag frames are almost all single frames at room entries, about one per room, where the original drops two or three. These recordings enter more than 2,300 rooms. Version 1.1 removes those frames by drawing each room before Samus enters it.
+
 ## Playing it
 
 You need your own copy of Metroid (USA) for the NES. The patch contains none of the game; it changes your copy.

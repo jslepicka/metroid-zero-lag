@@ -883,6 +883,8 @@ These were found in development builds and fixed before release:
 | Ridley's hideout | 3,749 | 227 | **0** |
 | **All** | **26,106** | **2,295** | **0** |
 
+The recordings enter more than 2,300 rooms. Almost all of 1.0's lag frames are the single frame it drops at each room entry. The original drops two or three per entry, and slows down in busy rooms as well.
+
 **Scripted play.** Over 2,959,500 game steps of bots and random buttons, about 19 hours' worth, the original has 365,814 lag frames. The patched game has no lag frames.
 
 **Mother Brain.** A scripted fight from the corridor outside her chamber until she is destroyed takes 9,601 frames in the original, 2,302 of them lag frames. Now it takes 7,299 with none.
