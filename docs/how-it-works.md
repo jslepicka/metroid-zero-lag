@@ -8,7 +8,7 @@ This page describes how Metroid: Zero Lag removes the game's slowdown on the ori
 
 | | Original | Now | |
 |---|---:|---:|---|
-| Lag frames in 4.4 hours of recorded play | 26,106 | **0** | Same inputs, same 851,815 game steps |
+| Lag frames in 5.3 hours of recorded play | 33,147 | **0** | Same inputs, same 1,036,955 game steps |
 | A busy game step, with its interrupt | 32,432 | **19,726** | CPU cycles; a frame holds 29,780.5 |
 | A game step that enters a new room | 74,499 | **18,201** | CPU cycles of game logic |
 | Interrupt handler, every frame | 4,861 | **2,235** | CPU cycles taken from each frame before game logic |
@@ -40,10 +40,10 @@ Comparing the two by playing them is unreliable, because a faster game reacts to
 
 The runs used here are of two kinds:
 
-- **Recorded play.** Fifteen recordings of a person playing, 4.4 hours in all, including two complete games. The buttons the game read at each step are replayed into every version.
+- **Recorded play.** Sixteen recordings of a person playing, 5.3 hours in all, including three complete games. The buttons the game read at each step are replayed into every version.
 - **Scripted play.** Hundreds of runs driven by simple bots and random button presses, many with deaths and resets, starting from rooms all over the map.
 
-The scripted runs start each room with the area and scrolling direction the real game uses there. Some of the test routes published with 1.0 didn't, so this page no longer uses those routes for its results. Cycle counts marked *1.0* were measured on them. They compare a routine with its replacement, and both play the same steps.
+The scripted runs start each room with the area and scrolling direction the real game uses there. Some of the test routes published with 1.0 didn't, so this page no longer uses those routes for its results. Two lag counts from them remain, marked as coming from *1.0's test routes*. Cycle counts are for version 1.1 unless they are marked as 1.0's.
 
 Locations are Metroid's own map coordinates in hex, column then row: Ridley's hideout `0E,19` is the room in map column `$0E`, row `$19`.
 
@@ -176,7 +176,7 @@ sl:     ASL A           ;  tail at $BFA0 in the
         BNE sl
 ```
 
-The sound tables use the old routine's final `RTS` at `$B4EE` as a do-nothing handler, so the new layout keeps an `RTS` at exactly that address. The rarely used "request found" tail moved into spare bytes at the end of the bank.
+The sound tables use the old routine's final `RTS` at `$B4EE` as a do-nothing handler, so the new layout keeps an `RTS` at exactly that address. In 1.0 the rarely used "request found" tail moved into spare bytes at the end of the bank. The shorter 1.1 routine, described next, leaves room for it right after that `RTS`.
 
 > In 1.0 the routine fell from **268 to 74 cycles per call**, 2,673 to 727 cycles a frame.
 
@@ -320,7 +320,7 @@ L00:    LDA ($00),Y     ; tile      (frame stream)
 
 *Both changes reorder the player's own ROM data when the patched ROM is built. Watching every memory read in the original confirmed that only the sprite and room-drawing code read these tables.*
 
-> Per sprite, about 164 cycles became 63. Sprite work in busy frames fell from **9,726 to 6,369 cycles** (*1.0*); the rest is per-object setup, such as finding the frame and deciding whether the object is on screen.
+> Per sprite, about 164 cycles became 63. Sprite work in the busy steps fell from **10,491 to 5,541 cycles**; the rest is per-object setup, such as finding the frame and deciding whether the object is on screen.
 
 ### Collision checks that reject early
 
@@ -330,7 +330,7 @@ L00:    LDA ($00),Y     ; tile      (frame stream)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/05-collision-test-dark.svg">
-  <img src="../images/05-collision-test-light.svg" alt="Two boxes with their radii. The pair misses if the vertical distance is at least the sum of the vertical radii, or the horizontal distance at least the sum of the horizontal radii. Per pair, the original takes 213 cycles to reject a pair far apart vertically, 270 for one far apart horizontally and 304 for a touching pair; now 54, 85 and 388." width="100%">
+  <img src="../images/05-collision-test-light.svg" alt="Two boxes with their radii. The pair misses if the vertical distance is at least the sum of the vertical radii, or the horizontal distance at least the sum of the horizontal radii. Per pair, the original takes 213 cycles to reject a pair far apart vertically, 270 for one far apart horizontally and 304 for a touching pair; now 50, 69 and 382." width="100%">
 </picture>
 
 The original runs its full test, `$F140`, for every pair. That routine calls three more subroutines to add the radii and fetch the second object's position, then works out both distances as 16-bit values, handling the case where the two objects are on different background name tables, before it compares anything. The new quick test computes the vertical distance with 8-bit arithmetic and rejects at once if it is too large, then does the same horizontally. It can only answer "miss" when the full test would also answer "miss". When the pair is close, it hands over to the original full test, so the hit handling that follows sees exactly the values it always did.
@@ -385,7 +385,7 @@ miss:   RTS             ; carry set, as $F140
 
 The loop around the test changed too. For each enemy, the original re-examined each shot's status (is it a bullet in flight, a missile, an exploding bomb?) and re-checked whether Samus could be hit at all (not invincible after a hit, not dying). The new loop answers those once per frame, before the enemy loop, keeps three shot flags and a Samus flag, and recomputes the Samus flag after any hit, since a hit can change it.
 
-> In the busy frames, about 11 pairs a frame reach a test. The pair tests fell from **2,353 to 741 cycles a frame** (about 212 to 67 per pair), and the rest of the enemy-hit routine, loop included, from **2,834 to 2,012** (*1.0*).
+> In the busy steps, about 8 pairs a step reach a test. The pair tests fell from **1,697 to 598 cycles a step** (about 215 to 76 per pair), and the rest of the enemy-hit routine, loop included, from **2,428 to 1,634**.
 
 **One frame's pairs, before and after** · Six enemy slots against three shot slots and Samus
 
@@ -409,9 +409,9 @@ These pairs are common in vertical shafts, where enemies sit on both name tables
   <img src="../images/07-seam-light.svg" alt="A vertical room stacks two name tables. An enemy at y 230 on the upper table and a shot at y 6 on the lower table are 16 lines apart, but their 8-bit y values differ by 224." width="100%">
 </picture>
 
-**Standing on frozen enemies.** Samus can stand on enemies frozen by the ice beam, so every frame the game tests her against all six enemy slots. The new code first checks whether any enemy is frozen at all, a single compare against each slot's status, and returns at once if none is. For frozen ones it uses the same kind of quick rejection before the original test. The test runs two or three times a frame, and together those calls fell from **1,147 to 564 cycles** a frame (*1.0*).
+**Standing on frozen enemies.** Samus can stand on enemies frozen by the ice beam, so every frame the game tests her against all six enemy slots. The new code first checks whether any enemy is frozen at all, a single compare against each slot's status, and returns at once if none is. For frozen ones it uses the same kind of quick rejection before the original test. In the busy steps the test runs about 1.7 times a step, and together those calls fell from **589 to 223 cycles** a step.
 
-**Walls and floors.** To test an object against the background, the game checks a line of tiles along one edge, for instance the tiles under Samus's feet. For every tile, the original rebuilt the room-buffer address from the pixel coordinates, then called the area's tile hook and the solid-tile test as subroutines. Consecutive tiles along an edge are neighbors in the buffer: 1 byte apart along a row, 32 bytes apart down a column. The new loop builds the address for the first tile and then just adds 1 or 32, rebuilding it only where the original's coordinate step wraps around the screen. The tile hook is called only in Tourian, the one area where it does anything; elsewhere it is a bare `RTS`. The solid test is inline.
+**Walls and floors.** To test an object against the background, the game checks a line of tiles along one edge, for instance the tiles under Samus's feet. For every tile, the original rebuilt the room-buffer address from the pixel coordinates, then called the area's tile hook and the solid-tile test as subroutines. Consecutive tiles along an edge are neighbors in the buffer: 1 byte apart along a row, 32 bytes apart down a column. The new loop builds the address for the first tile and then just adds 1 or 32, rebuilding it only where the original's coordinate step wraps around the screen. The tile hook does something only in Tourian, and only while one of Samus's shots is being checked, so it is called only then; in the other areas it is a bare `RTS`. The solid test is inline.
 
 **Original, per tile, `$E7DE`** · address rebuilt every tile
 
@@ -448,12 +448,15 @@ nb8:    LDA $06         ; stepping down?
         STA $04
         ...
 across: ...             ; x += 8, address += 1
+        LDY $71         ; one of Samus's shots,
+        BEQ +
         LDY $23
-        CPY #$03        ; Tourian? then the hook
-        ...             ; solid test inline
+        CPY #$03        ;  in Tourian? the hook
+        ...
++       ...             ; solid test inline
 ```
 
-> Collision work in busy frames (*1.0*): enemy hits **5,190 → 2,753**, Samus **2,501 → 1,918**, background **1,236 → 1,050** cycles. Background checks gain less because most of them read only one or two tiles before deciding.
+> In the busy steps, Samus's own wall and floor checks fell from **397 to 335 cycles** a step. They gain less than the other checks because most of them read only one or two tiles before deciding. Enemies in three areas have faster checks of their own, described under [Area-specific code](#area-specific-code).
 
 ### Room drawing
 
@@ -472,7 +475,7 @@ The original does it in two passes. First it fills the whole buffer: 960 name-ta
 
 Per metatile, the original checks that the pointer hasn't reached the attribute table, fetches the metatile number, multiplies it by four to find its entry in the metatile table, copies four tiles through two pointers and a position table, calls the attribute routine, calls a helper to add 2 to the pointer, and tests for the end of the screen line. About 210 cycles, of which only four loads and four stores are the actual drawing.
 
-The new drawer moves everything that doesn't change within a row out of the loop. The build splits the metatile table into four tables, one per corner, so the metatile number itself indexes all four. The loop runs from work RAM so it can patch its own instructions: the four stores use absolute,X addressing with X as the position within a 256-byte page, and their page byte is patched once per row; the structure byte is read through a patched address; and the row is clipped at the edge of the screen once, before the loop, by computing where it stops.
+The new drawer moves everything that doesn't change within a row out of the loop. The build splits the metatile table into four tables, one per corner, so the metatile number itself indexes all four. The loop runs from RAM so it can patch its own instructions: the four stores use absolute,X addressing with X as the position within a 256-byte page, and their page byte is patched once per row; the structure byte is read through a patched address; and the row is clipped at the edge of the screen once, before the loop, by computing where it stops.
 
 **Original, per metatile, `$EF2B`** · about 210 cycles
 
@@ -504,7 +507,7 @@ tile:   LDY $11
         BNE meta
 ```
 
-**Now, in work RAM** · 58 cycles
+**Now, in RAM** · 58 cycles
 
 ```asm
 Mt:     LDY $xxxx       ; metatile number
@@ -593,7 +596,7 @@ FAI:    INY
 
 *Blue rows are covered completely by structures. Each pass of the loop stores one byte to every row it runs, 64 passes in all, so entering at the 5th store removes 4 rows from every pass: 256 fewer stores for this room. Seven rooms are covered completely; for those only the attribute table is filled. The table can't go stale: the drawing depends only on the room number, the buffer, the area and its data, which was checked by drawing every room from randomized memory.*
 
-> The fill per room fell from **12,080 to 5,011 cycles** on average.
+> The fill per room fell from **12,080 to 5,361 cycles** on average, including pointing the stores at the buffer being drawn.
 
 #### End state
 
@@ -601,11 +604,11 @@ The original leaves values in a handful of zero-page bytes when it finishes, suc
 
 > In 1.0, drawing a room averaged **22,262 cycles instead of 51,801**. That left one lag frame per room entry instead of two or three. In 1.1 it averages 22,832, slightly more because the buffer can now be in either of two places. The next section describes how this work is moved out of the room-entry step.
 
-**Drawing one room, by phase** · Average cycles over all 193 rooms, version 1.0
+**Drawing one room, by phase** · Average cycles over all 193 rooms
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/11-room-draw-phases-dark.svg">
-  <img src="../images/11-room-draw-phases-light.svg" alt="Stacked bars. Original: 51,801 cycles per room. Now: 22,262 cycles. Row setup grew while every other phase shrank." width="100%">
+  <img src="../images/11-room-draw-phases-light.svg" alt="Stacked bars. Original: 51,801 cycles per room. Now: 22,832 cycles. Row setup grew while every other phase shrank." width="100%">
 </picture>
 
 <details>
@@ -613,12 +616,12 @@ The original leaves values in a handful of zero-page bytes when it finishes, suc
 
 | Phase | Original | Now |
 | --- | ---: | ---: |
-| Fill (name table and attributes) | 12,080 | 5,011 |
+| Fill (name table and attributes) | 12,080 | 5,361 |
 | Metatiles (incl. pointer helpers) | 25,497 | 7,502 |
 | Attributes | 7,063 | 1,804 |
 | Row setup | 3,857 | 5,628 |
-| Structures and setup | 3,304 | 2,317 |
-| **Total** | **51,801** | **22,262** |
+| Structures and setup | 3,304 | 2,538 |
+| **Total** | **51,801** | **22,832** |
 
 </details>
 
@@ -678,7 +681,7 @@ NmiOut: PHP             ; end of the interrupt handler
 
 The drawer writes only to the spare buffers and its own variables, so a wrong or unfinished prediction affects timing, not gameplay.
 
-> In 4.4 hours of recorded play, **2,343 of 2,356 rooms were complete** on entry. The other 13 were the first rooms loaded at a start, a continue or an elevator arrival, and caused no lag frames. A game step that enters a room fell from **74,499 to 18,201 cycles**.
+> In 5.3 hours of recorded play, **2,905 of 2,919 rooms were complete** on entry. The other 14 were the first rooms loaded at a start, a continue or an elevator arrival, and caused no lag frames. A game step that enters a room fell from **74,499 to 18,201 cycles**.
 
 ### Area-specific code
 
@@ -705,13 +708,13 @@ After the changes above, the remaining lag was in a few rooms in Kraid's lair, i
 
 ### The rest of the frame
 
-- **Name-table updates** (`$E5C2`): when the screen scrolls, the game queues a column or row of tiles for the PPU, one subroutine call per byte. The new code copies all but the last byte in a tight loop, then lets the original loop handle the last one, so every exit is unchanged. 1,733 cycles per call became 1,259; in the busy frames, **160 → 73 cycles a frame**.
-- **Clearing unused sprites** (`$CB66`): the original hides each unused sprite slot in a loop. Now the game jumps into an unrolled run of 64 stores in work RAM, at the point that clears exactly the unused slots. **621 → 133 cycles a frame**.
-- **The status bar** (`$E0C7`): the energy and missile display's sprites are copied by an unrolled run of immediate loads and stores instead of a table loop. The whole status-bar routine: **883 → 490 cycles a frame**.
-- **Choosing handlers**: the game's generic dispatcher finds its jump table through the return address on the stack. For enemies and projectiles, it is replaced by a jump whose target is patched directly, and dispatches that would only return are skipped. The generic dispatcher now runs about 8 times a frame instead of 20: **1,183 → 815 cycles a frame** for dispatching.
-- **Blasted blocks**: the loop over blocks that Samus has shot away runs from work RAM and skips empty slots without calling anything. **658 → 353 cycles a frame**.
+- **Name-table updates** (`$E5C2`): when the screen scrolls, the game queues a column or row of tiles for the PPU, one subroutine call per byte. The new code copies all but the last byte in a tight loop, then lets the original loop handle the last one, so every exit is unchanged. An update takes 1,027 cycles on average instead of 2,420; in the busy steps, **186 → 80 cycles a step**.
+- **Clearing unused sprites** (`$CB66`): the original hides each unused sprite slot in a loop. Now the game jumps into an unrolled run of 64 stores in work RAM, at the point that clears exactly the unused slots. **651 → 136 cycles a step**.
+- **The status bar** (`$E0C7`): the energy and missile display's sprites are copied by an unrolled run of immediate loads and stores instead of a table loop. The whole status-bar routine: **981 → 606 cycles a step**.
+- **Choosing handlers**: the game's generic dispatcher finds its jump table through the return address on the stack. For enemies and projectiles, it is replaced by a jump whose target is patched directly, and dispatches that would only return are skipped. The generic dispatcher now runs about 8 times a step instead of 20: **1,221 → 780 cycles a step** for dispatching.
+- **Blasted blocks**: the loop over blocks that Samus has shot away runs from work RAM and skips empty slots without calling anything. Version 1.1 first tests all thirteen slots together and skips the loop when they are all empty. **633 → 144 cycles a step**.
 
-*These frame figures are from 1.0.*
+*Cycles a step are averages over the 8,846 busy game steps.*
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../images/new-in-1.1-dark.svg"><img src="../images/new-in-1.1-light.svg" alt="New in 1.1"></picture>
 
@@ -806,7 +809,7 @@ Fitting more than 130 pieces of code into all these places is a packing problem 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/12-memory-map-dark.svg">
-  <img src="../images/12-memory-map-light.svg" alt="Memory map. New code sits in page 1 of RAM, in unused and title-only work RAM, in place in the sound code of banks 0 to 5, in each bank&#x27;s padding and in 18 freed pieces of the fixed bank. Bank 6 stores the RAM code and tables, which a loader copies into work RAM and page 1 whenever graphics load." width="100%">
+  <img src="../images/12-memory-map-light.svg" alt="Memory map. New code sits in page 1 of RAM, in unused and title-only work RAM, in place in the sound code of banks 0 to 5, in the area banks, in each bank&#x27;s padding and in 36 freed pieces of the fixed bank. Two spare room buffers sit at the top of work RAM. Bank 6 stores the RAM code and tables, which a loader copies into work RAM and page 1 whenever graphics load." width="100%">
 </picture>
 
 *Orange marks new code and buffers. In the fixed bank the freed pieces are scattered where the replaced routines used to be; in bank 6 the five reclaimed blocks are shown at their addresses.*
@@ -821,7 +824,7 @@ This is tested by running the original and the patched ROM with the same control
 
 | | Runs | Game steps compared | Steps with a gameplay difference |
 |---|---:|---:|---:|
-| Recorded play, 4.4 hours | 15 | 851,815 | **0** |
+| Recorded play, 5.3 hours | 16 | 1,036,955 | **0** |
 | Scripted play, with deaths and resets | 252 | 2,959,500 | **0** |
 
 The sequence of enemy deaths, item drops and room loads was also compared.
@@ -872,18 +875,18 @@ These were found in development builds and fixed before release:
 
 ## Results
 
-**Recorded play.** Fifteen recordings, 4.4 hours, the same buttons given to each version:
+**Recorded play.** Sixteen recordings, 5.3 hours, the same buttons given to each version:
 
 | Area | Original lag frames | 1.0 | Now |
 | --- | ---: | ---: | ---: |
-| Brinstar | 9,764 | 1,225 | **0** |
-| Norfair | 4,763 | 392 | **0** |
-| Kraid's lair | 1,566 | 235 | **0** |
-| Tourian | 6,264 | 216 | **0** |
-| Ridley's hideout | 3,749 | 227 | **0** |
-| **All** | **26,106** | **2,295** | **0** |
+| Brinstar | 12,278 | 1,495 | **0** |
+| Norfair | 5,821 | 492 | **0** |
+| Kraid's lair | 2,054 | 295 | **0** |
+| Tourian | 8,033 | 252 | **0** |
+| Ridley's hideout | 4,961 | 316 | **0** |
+| **All** | **33,147** | **2,850** | **0** |
 
-The recordings enter more than 2,300 rooms. Almost all of 1.0's lag frames are the single frame it drops at each room entry. The original drops two or three per entry, and slows down in busy rooms as well.
+The recordings enter more than 2,900 rooms. Almost all of 1.0's lag frames are the single frame it drops at each room entry. The original drops two or three per entry, and slows down in busy rooms as well.
 
 **Scripted play.** Over 2,959,500 game steps of bots and random buttons, about 19 hours' worth, the original has 365,814 lag frames. The patched game has no lag frames.
 

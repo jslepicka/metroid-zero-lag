@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 754 234" role="img" aria-label="Stacked bars. Original: 51,801 cycles per room. Now: 22,262 cycles. Row setup grew while every other phase shrank." width="754" height="234">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 754 234" role="img" aria-label="Stacked bars. Original: 51,801 cycles per room. Now: 22,832 cycles. Row setup grew while every other phase shrank." width="754" height="234">
           <rect x="-12.0" y="-12.0" width="754.0" height="234.0" rx="8" fill="#fbfcfd" stroke="#cfd6de" /><rect x="16" y="9" width="10" height="10" rx="2" fill="#2a78d6" /><text x="31" y="18" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#44515f">Fill</text><rect x="71.6" y="9" width="10" height="10" rx="2" fill="#eb6834" /><text x="86.6" y="18" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#44515f">Metatiles</text><rect x="156.7" y="9" width="10" height="10" rx="2" fill="#1baf7a" /><text x="171.7" y="18" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#44515f">Attributes</text><rect x="247.7" y="9" width="10" height="10" rx="2" fill="#eda100" /><text x="262.7" y="18" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#44515f">Row setup</text><rect x="332.79999999999995" y="9" width="10" height="10" rx="2" fill="#e87ba4" /><text x="347.79999999999995" y="18" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#44515f">Structures and setup</text><g transform="translate(0,28)"><line x1="203.14" y1="44" x2="203.14" y2="152" stroke="#e1e6eb" stroke-width="1" />
           <line x1="310.29" y1="44" x2="310.29" y2="152" stroke="#e1e6eb" stroke-width="1" />
           <line x1="417.43" y1="44" x2="417.43" y2="152" stroke="#e1e6eb" stroke-width="1" />
@@ -22,13 +22,13 @@
           </g>
           <text x="657" y="76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#142231" font-weight="600">51.8K</text>
           <g>
-            <rect x="96" y="112" width="51.69" height="24" fill="#2a78d6" />
-            <rect x="149.69" y="112" width="78.38" height="24" fill="#eb6834" />
-            <rect x="230.07" y="112" width="17.33" height="24" fill="#1baf7a" />
-            <rect x="249.40" y="112" width="58.30" height="24" fill="#eda100" />
-            <path d="M309.70 112 H330.52 A4 4 0 0 1 334.52 116 V132 A4 4 0 0 1 330.52 136 H309.70 Z" fill="#e87ba4" />
+            <rect x="96" y="112" width="55.44" height="24" fill="#2a78d6" />
+            <rect x="153.44" y="112" width="78.38" height="24" fill="#eb6834" />
+            <rect x="233.82" y="112" width="17.33" height="24" fill="#1baf7a" />
+            <rect x="253.15" y="112" width="58.30" height="24" fill="#eda100" />
+            <path d="M313.45 112 H336.63 A4 4 0 0 1 340.63 116 V132 A4 4 0 0 1 336.63 136 H313.45 Z" fill="#e87ba4" />
           </g>
-          <text x="341" y="128" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#142231" font-weight="600">22.3K</text>
+          <text x="347" y="128" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12px" fill="#142231" font-weight="600">22.8K</text>
           <line x1="415.08" y1="42" x2="415.08" y2="150" stroke="#b2441e" stroke-width="1.5" fill="none" />
           <text x="415.08" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b2441e" font-weight="600">One frame: 29,780.5 cycles</text>
         </g></svg>

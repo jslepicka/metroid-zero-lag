@@ -8,18 +8,18 @@
 
 Metroid: Zero Lag is a patch that removes the slowdown from Metroid for the NES. The original slows down when many enemies are on screen and stalls each time Samus enters a new room. The patched game runs on the original cartridge hardware, the same MMC1 board and 128K of program ROM. Gameplay is identical to the original, [verified by comparing memory after every game step](#equivalence-with-the-original).
 
-| Lag frames in 4.4 hours of recorded play | Original | 1.0 | 1.1 |
+| Lag frames in 5.3 hours of recorded play | Original | 1.0 | 1.1 |
 |---|---:|---:|---:|
-| Brinstar | 9,764 | 1,225 | **0** |
-| Norfair | 4,763 | 392 | **0** |
-| Kraid's lair | 1,566 | 235 | **0** |
-| Tourian | 6,264 | 216 | **0** |
-| Ridley's hideout | 3,749 | 227 | **0** |
-| **Total** | **26,106** | **2,295** | **0** |
+| Brinstar | 12,278 | 1,495 | **0** |
+| Norfair | 5,821 | 492 | **0** |
+| Kraid's lair | 2,054 | 295 | **0** |
+| Tourian | 8,033 | 252 | **0** |
+| Ridley's hideout | 4,961 | 316 | **0** |
+| **Total** | **33,147** | **2,850** | **0** |
 
 A lag frame is a video frame that starts before the game has finished its work for the previous one. The screen isn't updated and the game falls one frame behind. [How it's measured](docs/how-it-works.md#measurement).
 
-Version 1.0 removed the slowdown during play. Its remaining lag frames are almost all single frames at room entries, about one per room, where the original drops two or three. These recordings enter more than 2,300 rooms. Version 1.1 removes those frames by drawing each room before Samus enters it.
+Version 1.0 removed the slowdown during play. Its remaining lag frames are almost all single frames at room entries, about one per room, where the original drops two or three. These recordings enter more than 2,900 rooms. Version 1.1 removes those frames by drawing each room before Samus enters it.
 
 ## Playing it
 
@@ -31,7 +31,7 @@ You need your own copy of Metroid (USA) for the NES. The patch contains none of 
 
    The game is the same in both. If you're not sure which you have, try the first; the patcher will refuse the wrong one.
 2. Apply it to your `.nes` file with a BPS patcher: [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) works in a browser, or [Flips](https://github.com/Alcaro/Flips) on your computer.
-3. Play the patched ROM in an NES emulator, or copy it to a flash cartridge. It uses the same MMC1 board as the original. It has been tested in the Mesen and nemulator emulators, not on a console.
+3. Play the patched ROM in an NES emulator, or copy it to a flash cartridge. It uses the same MMC1 board as the original. Users have reported that the patched game runs on real hardware. The tests described below were run in emulators.
 
 You'll know it worked when the title screen says **ZERO LAG**, with **PATCH 1.1** beside the copyright.
 
@@ -64,7 +64,7 @@ To test this, the original and the patched ROM run with the same controller inpu
 
 | Compared with the original | |
 |---|---|
-| Game steps compared | **3.8 million**: 4.4 hours of recorded play and about 19 hours of bots and random buttons, with deaths and resets |
+| Game steps compared | **4.0 million**: 5.3 hours of recorded play and about 19 hours of bots and random buttons, with deaths and resets |
 | Steps with a gameplay difference | **0** |
 | Map coverage | Every room Samus can enter |
 
@@ -76,7 +76,7 @@ The method, the memory excluded from the comparison and the known differences ar
 
 **[How it works](docs/how-it-works.md)** covers each of these in detail, with the original and new code.
 
-**[Predictive room drawing](docs/how-it-works.md#predictive-room-drawing).** The original draws each room on entry, which takes about 52,000 cycles, or 1.7 frames. The patched game predicts the next room from Samus's position and movement and draws it into a spare buffer, using the idle time at the end of each frame. The vertical-blank interrupt can suspend the drawing at any instruction. In 4.4 hours of recorded play, 2,343 of 2,356 rooms were complete on entry. The other 13 were the first rooms loaded at a start, continue or elevator arrival, and caused no lag frames.
+**[Predictive room drawing](docs/how-it-works.md#predictive-room-drawing).** The original draws each room on entry, which takes about 52,000 cycles, or 1.7 frames. The patched game predicts the next room from Samus's position and movement and draws it into a spare buffer, using the idle time at the end of each frame. The vertical-blank interrupt can suspend the drawing at any instruction. In 5.3 hours of recorded play, 2,905 of 2,919 rooms were complete on entry. The other 14 were the first rooms loaded at a start, continue or elevator arrival, and caused no lag frames.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/13-pre-draw-dark.svg">

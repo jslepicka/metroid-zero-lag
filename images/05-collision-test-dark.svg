@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 784 294" role="img" aria-label="Two boxes with their radii. The pair misses if the vertical distance is at least the sum of the vertical radii, or the horizontal distance at least the sum of the horizontal radii. Per pair, the original takes 213 cycles to reject a pair far apart vertically, 270 for one far apart horizontally and 304 for a touching pair; now 54, 85 and 388." width="784" height="294">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 784 294" role="img" aria-label="Two boxes with their radii. The pair misses if the vertical distance is at least the sum of the vertical radii, or the horizontal distance at least the sum of the horizontal radii. Per pair, the original takes 213 cycles to reject a pair far apart vertically, 270 for one far apart horizontally and 304 for a touching pair; now 50, 69 and 382." width="784" height="294">
           <rect x="-12.0" y="-12.0" width="784.0" height="294.0" rx="8" fill="#141c25" stroke="#2a3643" /><g transform="translate(0,0)"><rect x="40" y="40" width="80" height="60" fill="#3987e5" fill-opacity="0.12" stroke="#3987e5" stroke-width="1.5" />
           <circle cx="80" cy="70" r="3" fill="#3987e5" />
           <text x="80" y="32" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">enemy</text>
@@ -21,16 +21,16 @@
           <rect x="420" y="34" width="10" height="10" fill="#d95926" /><text x="436" y="43" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">now</text>
           <text x="330" y="82" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#e3e9ef">far apart vertically</text>
           <rect x="470" y="66" width="106.5" height="12" fill="#3987e5" />
-          <rect x="470" y="80" width="27" height="12" fill="#d95926" />
-          <text x="582" y="76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">213</text><text x="503" y="90" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">54</text>
+          <rect x="470" y="80" width="25" height="12" fill="#d95926" />
+          <text x="582" y="76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">213</text><text x="501" y="90" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">50</text>
           <text x="330" y="132" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#e3e9ef">far apart horizontally</text>
           <rect x="470" y="116" width="135" height="12" fill="#3987e5" />
-          <rect x="470" y="130" width="42.5" height="12" fill="#d95926" />
-          <text x="611" y="126" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">270</text><text x="518" y="140" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">85</text>
+          <rect x="470" y="130" width="34.5" height="12" fill="#d95926" />
+          <text x="611" y="126" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">270</text><text x="510" y="140" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">69</text>
           <text x="330" y="182" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#e3e9ef">touching</text>
           <rect x="470" y="166" width="152" height="12" fill="#3987e5" />
-          <rect x="470" y="180" width="194" height="12" fill="#d95926" />
-          <text x="628" y="176" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">304</text><text x="670" y="190" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">388</text>
+          <rect x="470" y="180" width="191" height="12" fill="#d95926" />
+          <text x="628" y="176" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">304</text><text x="667" y="190" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">382</text>
           <line x1="470" y1="60" x2="470" y2="198" stroke="#2a3643" stroke-width="1" />
           <text x="330" y="226" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">Nearly every pair is far apart, so the rare touching pair,</text>
           <text x="330" y="242" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11px" fill="#b4c0cc">which now pays for the quick test and then the full one,</text>
